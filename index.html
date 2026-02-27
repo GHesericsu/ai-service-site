@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-in-a-Box | AI Automation for Gyms, Real Estate, STR, Property Management & Agencies</title>
+<meta name="description" content="Custom AI agents that work 24/7 for gym owners, real estate pros, Airbnb hosts, property managers, brokers, and agencies. Your business, turbocharged by AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #FEFBF6;
+  --primary: #FF6B6B;
+  --secondary: #4ECDC4;
+  --accent: #FFE66D;
+  --dark: #2C2C2C;
+  --purple: #A855F7;
+  --pink: #FF90E8;
+  --border: 3px solid #2C2C2C;
+  --shadow-sm: 4px 4px 0 #2C2C2C;
+  --shadow-md: 6px 6px 0 #2C2C2C;
+  --shadow-lg: 8px 8px 0 #2C2C2C;
+  --radius: 12px;
+  --font-head: 'Space Grotesk', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--dark);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-head); font-weight: 700; line-height: 1.1; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--bg); border-bottom: var(--border);
+  padding: 16px 0;
+}
+nav .container {
+  display: flex; justify-content: space-between; align-items: center;
+}
+.nav-logo {
+  font-family: var(--font-head); font-weight: 700; font-size: 1.4rem;
+  text-decoration: none; color: var(--dark);
+}
+.nav-logo span { color: var(--primary); }
+.nav-links { display: flex; gap: 24px; align-items: center; }
+.nav-links a {
+  text-decoration: none; color: var(--dark); font-weight: 600; font-size: 0.95rem;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--primary); }
+.nav-cta {
+  background: var(--primary) !important; color: #fff !important;
+  padding: 10px 20px; border-radius: 8px; border: var(--border);
+  box-shadow: var(--shadow-sm); transition: all 0.15s;
+}
+.nav-cta:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #2C2C2C; }
+.nav-hamburger {
+  display: none; background: var(--bg); border: var(--border); cursor: pointer; 
+  padding: 10px 12px; border-radius: 8px; box-shadow: var(--shadow-sm);
+}
+.nav-hamburger span {
+  display: block; width: 32px; height: 4px; background: var(--dark);
+  margin: 6px 0; border-radius: 2px; transition: all 0.3s;
+}
+
+/* BUTTONS */
+.btn {
+  display: inline-block; padding: 16px 32px; font-family: var(--font-head);
+  font-weight: 700; font-size: 1.1rem; text-decoration: none;
+  border: var(--border); border-radius: var(--radius);
+  cursor: pointer; transition: all 0.15s; position: relative;
+}
+.btn-primary {
+  background: var(--primary); color: #fff; box-shadow: var(--shadow-md);
+}
+.btn-primary:hover { transform: translate(3px, 3px); box-shadow: 3px 3px 0 #2C2C2C; }
+.btn-primary:active { transform: translate(6px, 6px); box-shadow: none; }
+.btn-ghost {
+  background: #fff; color: var(--dark); box-shadow: var(--shadow-md);
+  border-width: 3px;
+}
+.btn-ghost:hover { background: var(--bg); transform: translate(3px, 3px); box-shadow: 3px 3px 0 #2C2C2C; }
+
+/* HERO */
+.hero {
+  padding: 140px 0 60px; position: relative; overflow: hidden;
+}
+.hero-content { max-width: 800px; }
+.hero-badge {
+  display: inline-block; background: var(--accent); border: var(--border);
+  border-radius: 50px; padding: 8px 20px; font-weight: 700; font-size: 0.9rem;
+  box-shadow: var(--shadow-sm); margin-bottom: 20px;
+  animation: pulse 2.5s ease-in-out infinite;
+}
+.hero h1 {
+  font-size: clamp(2.8rem, 6vw, 5rem); margin-bottom: 20px; line-height: 1.05;
+}
+.hero-rotating {
+  display: block; color: var(--primary); position: relative;
+  min-height: 1.2em;
+}
+.hero-rotating .word {
+  position: absolute; left: 0; opacity: 0;
+  transition: opacity 0.4s, transform 0.4s;
+  transform: translateY(20px);
+}
+.hero-rotating .word.active {
+  opacity: 1; transform: translateY(0); position: relative;
+}
+.hero-lead {
+  font-size: 1.3rem; max-width: 660px; margin: 0 0 24px;
+  color: var(--dark); font-weight: 500; line-height: 1.6;
+}
+.hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 40px; }
+.hero-proof {
+  background: #F0F9FF; border: var(--border); border-radius: var(--radius);
+  padding: 24px 28px; box-shadow: var(--shadow-sm);
+  font-size: 1.05rem; line-height: 1.7; color: #444;
+}
+.hero-proof strong { color: var(--dark); display: block; font-size: 1.1rem; margin-bottom: 6px; }
+.hero-decoration {
+  position: absolute; right: -40px; top: 120px; width: 400px; height: 400px;
+  pointer-events: none; z-index: -1;
+}
+.hero-shape {
+  position: absolute; border: var(--border); border-radius: var(--radius);
+  animation: float 6s ease-in-out infinite;
+}
+.hero-shape:nth-child(1) {
+  width: 120px; height: 120px; background: var(--accent);
+  top: 0; right: 60px; box-shadow: var(--shadow-md);
+  animation-delay: 0s;
+}
+.hero-shape:nth-child(2) {
+  width: 80px; height: 80px; background: var(--secondary);
+  top: 140px; right: 0; box-shadow: var(--shadow-sm);
+  animation-delay: -2s; border-radius: 50%;
+}
+.hero-shape:nth-child(3) {
+  width: 100px; height: 100px; background: var(--pink);
+  top: 100px; right: 200px; box-shadow: var(--shadow-md);
+  animation-delay: -4s; transform: rotate(15deg);
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(5deg); }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* SECTION SHARED */
+section { padding: 60px 0; position: relative; }
+.section-label {
+  display: inline-block; background: var(--accent); border: var(--border);
+  border-radius: 50px; padding: 8px 22px; font-weight: 800; font-size: 0.9rem;
+  box-shadow: 3px 3px 0 #2C2C2C; margin-bottom: 16px; text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.section-title {
+  font-size: clamp(2rem, 4.5vw, 3rem); margin-bottom: 16px; line-height: 1.1;
+}
+.section-subtitle {
+  font-size: 1.1rem; color: #666; max-width: 620px; margin-bottom: 36px;
+  line-height: 1.7;
+}
+
+/* INTEGRATIONS */
+.integrations {
+  background: #F0F9FF; border-top: var(--border); border-bottom: var(--border);
+  padding: 50px 0;
+}
+.integrations h3 {
+  text-align: center; font-size: 1.4rem; margin-bottom: 12px;
+  font-family: var(--font-head);
+}
+.integrations p {
+  text-align: center; font-size: 1rem; color: #666;
+  margin-bottom: 28px; max-width: 600px; margin-left: auto; margin-right: auto;
+}
+.integrations-grid {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  max-width: 900px; margin: 0 auto;
+}
+.integration-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; border: var(--border); border-radius: 50px;
+  padding: 10px 18px; font-weight: 600; font-size: 0.9rem;
+  box-shadow: var(--shadow-sm); transition: all 0.2s;
+}
+.integration-badge:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 #2C2C2C;
+}
+
+/* PROBLEM */
+.problem { 
+  background: #FFF5F5; border-bottom: var(--border);
+}
+.problem-intro {
+  font-size: 1.1rem; color: #555; max-width: 680px; margin-bottom: 36px; line-height: 1.7;
+}
+.problem-intro strong { color: var(--dark); }
+.problem-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.problem-card {
+  background: #fff; border: var(--border); border-radius: var(--radius);
+  padding: 28px; position: relative;
+  transition: transform 0.2s;
+}
+.problem-card:nth-child(1) { box-shadow: 5px 5px 0 var(--primary); }
+.problem-card:nth-child(2) { box-shadow: 5px 5px 0 var(--purple); }
+.problem-card:nth-child(3) { box-shadow: 5px 5px 0 var(--secondary); }
+.problem-card:nth-child(4) { box-shadow: 5px 5px 0 var(--pink); }
+.problem-card:nth-child(5) { box-shadow: 5px 5px 0 var(--accent); }
+.problem-card:hover { transform: translate(-2px, -2px); }
+.problem-card .emoji { font-size: 2.2rem; margin-bottom: 12px; display: block; }
+.problem-card h3 { font-size: 1.2rem; margin-bottom: 10px; }
+.problem-card p { color: #555; font-size: 0.95rem; line-height: 1.65; }
+
+/* USE CASES */
+.use-cases {
+  background: var(--bg);
+  border-bottom: var(--border);
+}
+.use-case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  margin-top: 36px;
+}
+.use-case-card {
+  background: #fff;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.use-case-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 10px 10px 0 #2C2C2C;
+}
+.use-case-card .case-icon {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
+  display: block;
+}
+.use-case-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 14px;
+  color: var(--dark);
+}
+.use-case-card p {
+  color: #555;
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+.use-case-card .card-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+}
+.use-case-card:nth-child(1) .card-accent { background: var(--primary); }
+.use-case-card:nth-child(2) .card-accent { background: var(--secondary); }
+.use-case-card:nth-child(3) .card-accent { background: var(--purple); }
+.use-case-card:nth-child(4) .card-accent { background: var(--pink); }
+.use-case-card:nth-child(5) .card-accent { background: var(--accent); }
+.use-case-card:nth-child(6) .card-accent { background: var(--primary); }
+
+/* GROWTH SECTION */
+.growth {
+  background: linear-gradient(135deg, #FFFBEB 0%, #F0FDFA 100%);
+  border-bottom: var(--border);
+}
+.growth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
+  margin-top: 40px;
+}
+.growth-card {
+  background: #fff;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 36px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s;
+}
+.growth-card:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 12px 12px 0 #2C2C2C;
+}
+.growth-card .growth-icon {
+  font-size: 3rem;
+  margin-bottom: 20px;
+  display: block;
+}
+.growth-card h3 {
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+  color: var(--dark);
+  font-family: var(--font-head);
+}
+.growth-card p {
+  color: #555;
+  line-height: 1.75;
+  font-size: 1.05rem;
+}
+.growth-card .card-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+}
+.growth-card:nth-child(1) .card-accent { background: var(--purple); }
+.growth-card:nth-child(2) .card-accent { background: var(--secondary); }
+.growth-card:nth-child(3) .card-accent { background: var(--primary); }
+
+/* JOURNEY */
+.journey {
+  background: linear-gradient(135deg, #F0F9FF 0%, #FFF5F5 100%);
+  border-bottom: var(--border);
+}
+.journey-intro {
+  font-size: 1.15rem; color: #555; max-width: 700px; margin: 0 auto 40px;
+  line-height: 1.7; text-align: center;
+}
+.journey-intro strong { color: var(--dark); }
+.journey-steps {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px; max-width: 1000px; margin: 0 auto;
+}
+.journey-step {
+  background: #fff; border: var(--border); border-radius: var(--radius);
+  padding: 32px; position: relative; overflow: hidden;
+  box-shadow: var(--shadow-md); transition: all 0.2s;
+}
+.journey-step:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 10px 10px 0 #2C2C2C;
+}
+.journey-step .step-badge {
+  display: inline-block; background: var(--accent); border: var(--border);
+  border-radius: 50px; padding: 6px 16px; font-weight: 800; font-size: 0.85rem;
+  margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.journey-step:nth-child(1) .step-badge { background: var(--secondary); color: #fff; }
+.journey-step:nth-child(2) .step-badge { background: var(--secondary); color: #fff; }
+.journey-step:nth-child(3) .step-badge { background: var(--primary); color: #fff; }
+.journey-step .step-number {
+  font-family: var(--font-head); font-size: 3.5rem; font-weight: 700;
+  color: rgba(44,44,44,0.1); position: absolute; top: 20px; right: 20px;
+  line-height: 1;
+}
+.journey-step h3 {
+  font-size: 1.4rem; margin-bottom: 8px; position: relative; z-index: 1;
+}
+.journey-step .step-meta {
+  font-size: 0.9rem; color: #888; margin-bottom: 14px; font-weight: 600;
+}
+.journey-step p {
+  color: #555; line-height: 1.7; font-size: 1rem;
+}
+.journey-step .card-accent {
+  position: absolute; top: 0; left: 0; right: 0; height: 6px;
+}
+.journey-step:nth-child(1) .card-accent { background: var(--secondary); }
+.journey-step:nth-child(2) .card-accent { background: var(--secondary); }
+.journey-step:nth-child(3) .card-accent { background: var(--primary); }
+
+/* SERVICES */
+.services-intro {
+  font-size: 1.1rem; color: #555; max-width: 660px; margin-bottom: 36px; line-height: 1.7;
+}
+.services-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.service-card {
+  background: #fff; border: var(--border); border-radius: var(--radius);
+  padding: 28px; position: relative; overflow: hidden;
+  box-shadow: var(--shadow-md); transition: all 0.2s;
+}
+.service-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 10px 10px 0 #2C2C2C;
+}
+.service-card .price-tag {
+  display: inline-block; font-family: var(--font-head); font-weight: 700;
+  font-size: 1.4rem; margin-bottom: 2px;
+}
+.service-card .price-type {
+  font-size: 0.85rem; color: #888; margin-bottom: 12px; display: block;
+}
+.service-card h3 { font-size: 1.25rem; margin-bottom: 10px; }
+.service-card ul { list-style: none; margin-bottom: 20px; }
+.service-card ul li {
+  padding: 5px 0; font-size: 0.95rem; color: #555;
+  padding-left: 24px; position: relative;
+}
+.service-card ul li::before {
+  content: "->"; position: absolute; left: 0; color: var(--primary); font-weight: 700;
+}
+.service-card .card-accent {
+  position: absolute; top: 0; left: 0; right: 0; height: 6px;
+}
+.service-card:nth-child(1) .card-accent { background: var(--secondary); }
+.service-card:nth-child(2) .card-accent { background: var(--primary); }
+.service-card:nth-child(3) .card-accent { background: var(--purple); }
+.service-card:nth-child(4) .card-accent { background: var(--accent); }
+.service-card .anchor-price {
+  font-size: 0.85rem; color: #999; text-decoration: line-through; margin-bottom: 4px; display: block;
+}
+.service-card .value-note {
+  font-size: 0.85rem; color: var(--primary); font-weight: 600; margin-top: 10px;
+  display: block;
+}
+.service-card .btn {
+  width: 100%; text-align: center; font-size: 1rem; padding: 14px 24px;
+}
+
+/* HARDWARE/INFRASTRUCTURE */
+.infrastructure {
+  background: #FFFBEB;
+  border-bottom: var(--border);
+}
+.infra-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.infra-card {
+  background: #fff;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  transition: all 0.2s;
+}
+.infra-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 10px 10px 0 #2C2C2C;
+}
+.infra-card .icon {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 16px;
+}
+.infra-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 14px;
+  color: var(--dark);
+}
+.infra-card p {
+  color: #555;
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+.infra-card .recommended-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--accent);
+  border: 2px solid var(--dark);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.infra-included {
+  background: #fff;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+.infra-included h4 {
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+  font-family: var(--font-head);
+}
+.infra-included ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+.infra-included li {
+  padding-left: 24px;
+  position: relative;
+  color: #555;
+  font-size: 0.95rem;
+}
+.infra-included li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--secondary);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.infra-callout {
+  background: #FFF5F5;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+  border-left: 8px solid var(--primary);
+}
+.infra-callout p {
+  color: #555;
+  line-height: 1.7;
+  font-size: 1rem;
+}
+.infra-management {
+  background: var(--dark);
+  color: #fff;
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+.infra-management h4 {
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+  font-family: var(--font-head);
+}
+.infra-management p {
+  line-height: 1.7;
+  font-size: 1rem;
+  color: #ccc;
+}
+
+/* CAPABILITIES */
+.capabilities { 
+  background: var(--dark); color: #fff; border-bottom: var(--border);
+}
+.capabilities .section-label { background: var(--purple); color: #fff; }
+.capabilities .section-subtitle { color: #aaa; }
+.cap-grid {
+  display: flex; flex-wrap: wrap; gap: 12px;
+}
+.cap-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 20px; border: 3px solid #555; border-radius: 50px;
+  font-weight: 600; font-size: 0.95rem; transition: all 0.2s;
+  cursor: default; box-shadow: 4px 4px 0 rgba(255,255,255,0.1);
+}
+.cap-badge:hover {
+  transform: translate(-2px, -2px); border-color: #fff;
+  box-shadow: 6px 6px 0 rgba(255,255,255,0.15);
+}
+.cap-badge:nth-child(1) { background: rgba(255,107,107,0.15); border-color: var(--primary); }
+.cap-badge:nth-child(2) { background: rgba(78,205,196,0.15); border-color: var(--secondary); }
+.cap-badge:nth-child(3) { background: rgba(168,85,247,0.15); border-color: var(--purple); }
+.cap-badge:nth-child(4) { background: rgba(255,230,109,0.15); border-color: var(--accent); }
+.cap-badge:nth-child(5) { background: rgba(255,144,232,0.15); border-color: var(--pink); }
+.cap-badge:nth-child(6) { background: rgba(78,205,196,0.15); border-color: var(--secondary); }
+.cap-badge:nth-child(7) { background: rgba(255,107,107,0.15); border-color: var(--primary); }
+.cap-badge:nth-child(8) { background: rgba(168,85,247,0.15); border-color: var(--purple); }
+.cap-badge:nth-child(9) { background: rgba(255,230,109,0.15); border-color: var(--accent); }
+.cap-badge:nth-child(10) { background: rgba(255,144,232,0.15); border-color: var(--pink); }
+
+/* HOW IT WORKS */
+.how-intro {
+  font-size: 1.1rem; color: #555; max-width: 620px; margin: 0 auto 36px;
+  line-height: 1.7; text-align: center;
+}
+.steps-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  position: relative;
+}
+.step {
+  text-align: center; position: relative;
+}
+.step-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 70px; height: 70px; font-family: var(--font-head);
+  font-size: 2.2rem; font-weight: 700; border: var(--border);
+  border-radius: 50%; margin-bottom: 16px;
+}
+.step:nth-child(1) .step-number { background: var(--accent); box-shadow: var(--shadow-sm); }
+.step:nth-child(2) .step-number { background: var(--secondary); box-shadow: var(--shadow-sm); }
+.step:nth-child(3) .step-number { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+.step h3 { font-size: 1.3rem; margin-bottom: 8px; }
+.step p { color: #555; font-size: 0.95rem; max-width: 300px; margin: 0 auto; line-height: 1.65; }
+.step-connector {
+  position: absolute; top: 35px; left: calc(33.33% - 16px); width: calc(33.33% + 32px);
+  height: 3px; background: var(--dark); z-index: 0;
+}
+.step-connector::after {
+  content: ""; position: absolute; right: -6px; top: -5px;
+  width: 12px; height: 12px; border-right: 3px solid var(--dark);
+  border-top: 3px solid var(--dark); transform: rotate(45deg);
+}
+.step-connector:nth-of-type(2) { left: calc(66.66% - 16px); }
+
+/* WHO THIS IS FOR */
+.who-intro {
+  font-size: 1.1rem; color: #555; max-width: 620px; margin: 0 auto 32px;
+  text-align: center; line-height: 1.7;
+}
+.audience-tags {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+}
+.audience-tag {
+  padding: 12px 22px; border: var(--border); border-radius: 50px;
+  font-weight: 600; font-size: 0.95rem; transition: all 0.2s;
+  cursor: default;
+}
+.audience-tag:hover { transform: translateY(-3px) rotate(-2deg); }
+.audience-tag:nth-child(odd) { background: #fff; box-shadow: 4px 4px 0 var(--primary); }
+.audience-tag:nth-child(even) { background: #fff; box-shadow: 4px 4px 0 var(--secondary); }
+.audience-tag:nth-child(3n) { background: #fff; box-shadow: 4px 4px 0 var(--purple); }
+.audience-tag:nth-child(4n) { background: #fff; box-shadow: 4px 4px 0 var(--pink); }
+
+/* FAQ */
+.faq-list { max-width: 760px; margin: 0 auto; }
+.faq-item {
+  border: var(--border); border-radius: var(--radius); margin-bottom: 14px;
+  background: #fff; box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.faq-question {
+  width: 100%; padding: 18px 22px; background: none; border: none;
+  font-family: var(--font-head); font-size: 1.05rem; font-weight: 700;
+  text-align: left; cursor: pointer; display: flex;
+  justify-content: space-between; align-items: center;
+  transition: background 0.2s;
+}
+.faq-question:hover { background: #f9f7f2; }
+.faq-icon {
+  font-size: 1.5rem; transition: transform 0.3s; flex-shrink: 0;
+  margin-left: 16px;
+}
+.faq-item.open .faq-icon { transform: rotate(45deg); }
+.faq-answer {
+  max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.35s;
+  padding: 0 22px;
+}
+.faq-item.open .faq-answer {
+  max-height: 400px; padding: 0 22px 18px;
+}
+.faq-answer p { color: #555; line-height: 1.65; font-size: 0.95rem; }
+
+/* FINAL CTA */
+.final-cta {
+  background: var(--dark); color: #fff; text-align: center;
+  border-top: var(--border); padding: 60px 0;
+}
+.final-cta h2 { font-size: clamp(2rem, 5vw, 3.2rem); margin-bottom: 14px; line-height: 1.15; }
+.final-cta .subtitle { color: #ccc; font-size: 1.1rem; margin-bottom: 10px; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.65; }
+.final-cta .sub2 { color: #888; font-size: 0.95rem; margin-bottom: 28px; }
+.cta-form {
+  display: flex; gap: 12px; max-width: 500px; margin: 0 auto 14px;
+  flex-wrap: wrap; justify-content: center;
+}
+.cta-form input {
+  flex: 1; min-width: 240px; padding: 16px 20px; border: 3px solid #555;
+  border-radius: var(--radius); font-family: var(--font-body);
+  font-size: 1rem; background: #3a3a3a; color: #fff;
+  outline: none; transition: border-color 0.2s;
+}
+.cta-form input::placeholder { color: #888; }
+.cta-form input:focus { border-color: var(--primary); }
+.cta-form .btn { white-space: nowrap; }
+.limited-badge {
+  display: inline-block; background: var(--primary); border: 3px solid #555;
+  border-radius: 50px; padding: 6px 18px; font-weight: 700; font-size: 0.85rem;
+  margin-top: 16px; animation: pulse 2s ease-in-out infinite;
+}
+.final-cta .trust-note {
+  color: #666; font-size: 0.85rem; margin-top: 14px;
+}
+
+/* FOOTER */
+footer {
+  border-top: var(--border); padding: 40px 0 28px; background: var(--dark); color: #aaa;
+}
+.footer-grid {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  flex-wrap: wrap; gap: 28px;
+}
+.footer-brand { max-width: 300px; }
+.footer-brand .nav-logo { color: #fff; font-size: 1.3rem; display: block; margin-bottom: 10px; }
+.footer-brand p { font-size: 0.9rem; line-height: 1.6; }
+.footer-links { display: flex; gap: 40px; }
+.footer-links a {
+  color: #aaa; text-decoration: none; font-size: 0.95rem; transition: color 0.2s;
+}
+.footer-links a:hover { color: #fff; }
+.footer-bottom {
+  text-align: center; margin-top: 32px; padding-top: 20px;
+  border-top: 1px solid #444; font-size: 0.85rem;
+}
+
+/* SCROLL ANIMATIONS */
+.reveal {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .hero-decoration { width: 300px; right: -60px; }
+  .steps-grid { gap: 20px; }
+  .step-connector { display: none; }
+}
+@media (max-width: 768px) {
+  section { padding: 32px 0; }
+  .hero { padding: 100px 0 32px; }
+  .integrations { padding: 32px 0; }
+  .final-cta { padding: 40px 0; }
+  
+  .container { padding: 0 20px; }
+  
+  body { line-height: 1.7; }
+  p { line-height: 1.7; }
+  
+  :root {
+    --shadow-sm: 3px 3px 0 #2C2C2C;
+    --shadow-md: 4px 4px 0 #2C2C2C;
+    --shadow-lg: 5px 5px 0 #2C2C2C;
+  }
+  
+  .integrations-grid { gap: 8px; }
+  .integration-badge { font-size: 0.85rem; padding: 8px 14px; }
+  
+  .nav-links { display: none; }
+  .nav-hamburger { display: block; }
+  .nav-links.open {
+    display: flex; flex-direction: column; position: absolute;
+    top: 100%; left: 0; right: 0; background: var(--bg);
+    border-bottom: var(--border); padding: 20px;
+    gap: 14px; align-items: flex-start;
+  }
+  
+  .hero-decoration { display: none; }
+  .steps-grid { grid-template-columns: 1fr; gap: 32px; }
+  
+  .problem-card, .service-card, .use-case-card {
+    box-shadow: var(--shadow-sm);
+  }
+  .problem-card:nth-child(1) { box-shadow: 4px 4px 0 var(--primary); }
+  .problem-card:nth-child(2) { box-shadow: 4px 4px 0 var(--purple); }
+  .problem-card:nth-child(3) { box-shadow: 4px 4px 0 var(--secondary); }
+  .problem-card:nth-child(4) { box-shadow: 4px 4px 0 var(--pink); }
+  .problem-card:nth-child(5) { box-shadow: 4px 4px 0 var(--accent); }
+  
+  .cap-badge {
+    padding: 12px 16px; font-size: 0.9rem;
+    box-shadow: 3px 3px 0 rgba(255,255,255,0.1);
+  }
+  .cap-badge:hover {
+    box-shadow: 4px 4px 0 rgba(255,255,255,0.15);
+  }
+  
+  .section-title { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+}
+@media (max-width: 375px) {
+  .hero h1 { font-size: 2.2rem; }
+  .hero-buttons { flex-direction: column; width: 100%; }
+  .btn { width: 100%; text-align: center; }
+  .integrations-grid { gap: 6px !important; }
+  .integration-badge { font-size: 0.8rem !important; padding: 6px 10px !important; }
+  section { padding: 24px 0 !important; }
+  .hero { padding: 80px 0 24px !important; }
+  .section-title { margin-bottom: 12px; }
+  .section-subtitle { margin-bottom: 24px; }
+  .problem-grid, .services-grid, .use-case-grid { gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="container">
+    <a href="#" class="nav-logo">AI<span>box</span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#services">What We Do</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact" class="nav-cta">Get Started</a>
+    </div>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">🔥 Only 4 spots left for Q1 2026</div>
+      <h1>
+        Your Business on Autopilot.
+        <span class="hero-rotating" id="rotatingText" aria-live="polite"></span>
+      </h1>
+      <p class="hero-lead">Imagine waking up to qualified leads your AI found overnight. Messages answered. Appointments booked. Reports generated. All in your voice, while you slept. This is what having a custom AI agent feels like.</p>
+      <div class="hero-buttons">
+        <a href="#contact" class="btn btn-primary">Yes, I Want This</a>
+        <a href="#services" class="btn btn-ghost">Show Me How</a>
+      </div>
+      <div class="hero-proof">
+        <strong>Your AI works 24/7 so you don't have to.</strong>
+        Responds to inquiries in under 2 minutes, any time of day. Speaks multiple languages natively. Learns your business voice and tone. Integrates with your existing tools. Gets smarter over time as it learns your business.
+      </div>
+    </div>
+    <div class="hero-decoration" aria-hidden="true">
+      <div class="hero-shape"></div>
+      <div class="hero-shape"></div>
+      <div class="hero-shape"></div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRATIONS -->
+<section class="integrations">
+  <div class="container">
+    <h3>Connects to Your Existing Tools</h3>
+    <p>Your AI plugs into the tools you already use. No switching platforms. No learning new software. Just seamless automation.</p>
+    <div class="integrations-grid">
+      <div class="integration-badge">💬 WhatsApp</div>
+      <div class="integration-badge">✉️ Email</div>
+      <div class="integration-badge">📅 Google Calendar</div>
+      <div class="integration-badge">💳 Stripe</div>
+      <div class="integration-badge">🛒 Shopify</div>
+      <div class="integration-badge">📝 Notion</div>
+      <div class="integration-badge">💬 Slack</div>
+      <div class="integration-badge">📱 Telegram</div>
+      <div class="integration-badge">📸 Instagram DMs</div>
+      <div class="integration-badge">🏠 Airbnb</div>
+      <div class="integration-badge">🗓️ Calendly</div>
+      <div class="integration-badge">📊 Airtable</div>
+      <div class="integration-badge">📧 Gmail</div>
+      <div class="integration-badge">📈 HubSpot</div>
+      <div class="integration-badge">💼 Salesforce</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="container">
+    <span class="section-label">Picture Your Future</span>
+    <h2 class="section-title reveal">What Your Business Looks Like With Custom AI</h2>
+    <div class="problem-intro reveal">
+      <p>Close your eyes and imagine this: You're not drowning in admin work anymore. You're not chasing leads at midnight. You're not manually pulling reports every Friday.<br><br>
+      <strong>Instead, you have an AI that knows your business inside out. It talks like you. It thinks like you. But it never sleeps.</strong><br><br>
+      While you're coaching clients, closing deals, or taking the weekend off, your AI is working. Finding leads. Answering inquiries. Booking appointments. Growing your business.<br><br>
+      Here's what that actually looks like:</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card reveal reveal-delay-1">
+        <span class="emoji">💬</span>
+        <h3>Every Guest Feels Like a VIP</h3>
+        <p>Picture this: A potential guest messages you at 11pm asking about your property in broken English. Your AI responds in 90 seconds, in their language, with personalized check-in details and curated local recommendations. They book instantly and tell their friends.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-2">
+        <span class="emoji">🔧</span>
+        <h3>You Finally Take That Vacation</h3>
+        <p>Imagine: You're on a beach in Greece. A tenant reports a leaky faucet. Your AI triages it, sends it to your plumber with photos, follows up, and updates the tenant. You check your phone once and see it's already handled. You go back to your book.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-3">
+        <span class="emoji">📧</span>
+        <h3>Leads Book Themselves While You Sleep</h3>
+        <p>What if every lead that hit your website at 2am got an instant, personalized response? Your AI qualifies them, answers their questions, and books a showing for tomorrow. You wake up to a full calendar and no missed opportunities.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-4">
+        <span class="emoji">🏋️</span>
+        <h3>Members Feel Seen and Valued</h3>
+        <p>Your AI notices when a member hasn't shown up in 2 weeks. It sends them a warm, personal check-in. "Hey Sarah, we miss you! Want to grab a coffee and chat about your goals?" Members stay because someone noticed. That someone is your AI.</p>
+      </div>
+      <div class="problem-card reveal reveal-delay-4">
+        <span class="emoji">📊</span>
+        <h3>Friday Afternoons Are Yours Again</h3>
+        <p>Imagine: It's 3pm Friday. Your team is brainstorming creative campaigns over beers. Why? Because your AI already pulled this week's performance data, generated beautiful client reports, and sent them out. The busywork is gone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="use-cases">
+  <div class="container">
+    <span class="section-label">Real Use Cases</span>
+    <h2 class="section-title reveal">How Business Owners Actually Use AI Agents</h2>
+    <p class="section-subtitle reveal">These aren't hypothetical scenarios. These are real workflows we've built for real businesses. Your AI can do all of this, and more.</p>
+    <div class="use-case-grid">
+      <div class="use-case-card reveal reveal-delay-1">
+        <div class="card-accent"></div>
+        <span class="case-icon">🏋️</span>
+        <h3>Gym Owner Use Case</h3>
+        <p>Your AI answers membership inquiries instantly, books trial classes automatically, sends follow-up reminders to new members, and re-engages members who haven't visited in 2 weeks with personalized check-ins. All automatically, in your voice, 24/7.</p>
+      </div>
+      <div class="use-case-card reveal reveal-delay-2">
+        <div class="card-accent"></div>
+        <span class="case-icon">🏡</span>
+        <h3>Airbnb Host Use Case</h3>
+        <p>Your AI handles guest questions before and during their stay, sends check-in instructions at the right time, recommends local restaurants based on guest preferences, drafts review responses, and manages booking inquiries across multiple platforms simultaneously.</p>
+      </div>
+      <div class="use-case-card reveal reveal-delay-3">
+        <div class="card-accent"></div>
+        <span class="case-icon">🏠</span>
+        <h3>Real Estate Use Case</h3>
+        <p>Your AI qualifies incoming leads with smart questions, schedules viewings based on your availability, follows up after open houses with personalized messages, keeps your pipeline organized, and sends automated market updates to potential buyers.</p>
+      </div>
+      <div class="use-case-card reveal reveal-delay-4">
+        <div class="card-accent"></div>
+        <span class="case-icon">📈</span>
+        <h3>Agency Use Case</h3>
+        <p>Your AI generates weekly client reports by pulling data from multiple platforms, monitors campaign performance and flags issues before clients notice, handles routine client questions about metrics and timelines, and frees your team to focus on strategy.</p>
+      </div>
+      <div class="use-case-card reveal reveal-delay-1">
+        <div class="card-accent"></div>
+        <span class="case-icon">🏢</span>
+        <h3>Property Management Use Case</h3>
+        <p>Your AI routes maintenance requests to the right contractor based on issue type, sends rent reminders automatically, handles lease renewal communications, responds to tenant inquiries 24/7, and keeps your entire operation running smoothly.</p>
+      </div>
+      <div class="use-case-card reveal reveal-delay-2">
+        <div class="card-accent"></div>
+        <span class="case-icon">💰</span>
+        <h3>Broker Use Case</h3>
+        <p>Your AI pre-qualifies applicants by gathering required information, collects and organizes required documents, schedules consultations automatically, keeps clients updated on their application status, and answers common questions instantly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GROWTH SECTION (NEW) -->
+<section class="growth">
+  <div class="container">
+    <span class="section-label">This Changes Everything</span>
+    <h2 class="section-title reveal" style="text-align:center">This Isn't a Static Tool. It Grows With You.</h2>
+    <p class="section-subtitle reveal" style="text-align:center;margin-left:auto;margin-right:auto">Your AI agent learns, adapts, and builds alongside your business. This is what separates it from every chatbot on the market. You're not buying software. You're getting a team member.</p>
+    <div class="growth-grid">
+      <div class="growth-card reveal reveal-delay-1">
+        <div class="card-accent"></div>
+        <span class="growth-icon">🧠</span>
+        <h3>It Learns and Adapts</h3>
+        <p>Your AI gets smarter every week. It learns from real conversations, picks up on patterns in your business, and adapts to handle new situations on its own. The longer it runs, the better it gets.</p>
+      </div>
+      <div class="growth-card reveal reveal-delay-2">
+        <div class="card-accent"></div>
+        <span class="growth-icon">💡</span>
+        <h3>It Makes Suggestions</h3>
+        <p>Your AI doesn't just follow orders. It spots opportunities you might miss. Slow response times on Tuesdays? It flags it. A common question customers keep asking? It suggests adding it to your FAQ. It's like having a business advisor that never sleeps.</p>
+      </div>
+      <div class="growth-card reveal reveal-delay-3">
+        <div class="card-accent"></div>
+        <span class="growth-icon">🛠️</span>
+        <h3>It Builds Tools For You</h3>
+        <p>Need a booking page for your clients? A simple app for your customers? A dashboard to track your leads? Your AI can build these for you. No extra subscriptions, no hiring a developer. Your business gets custom tools that grow with your needs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY (NEW SECTION) -->
+<section class="journey">
+  <div class="container">
+    <span class="section-label">Zero Risk. Zero Guesswork.</span>
+    <h2 class="section-title reveal" style="text-align:center">You Don't Pay Until You Know Exactly What You're Getting</h2>
+    <div class="journey-intro reveal">
+      <p>Most AI companies want your credit card first and figure things out later. We do the opposite. You get two free consultations where we show you exactly how AI will transform your business. No jargon. No pressure. Just a clear plan.<br><br>
+      <strong>Only after you see the roadmap and love it, then we build.</strong></p>
+    </div>
+    <div class="journey-steps">
+      <div class="journey-step reveal reveal-delay-1">
+        <div class="card-accent"></div>
+        <span class="step-number">1</span>
+        <div class="step-badge">Free</div>
+        <h3>Discovery Call</h3>
+        <div class="step-meta">30 minutes</div>
+        <p>We show you what AI can actually do for your business. No jargon, no pressure. Real examples for your industry. You'll walk away with at least three ideas you can use, whether you hire us or not.</p>
+      </div>
+      <div class="journey-step reveal reveal-delay-2">
+        <div class="card-accent"></div>
+        <span class="step-number">2</span>
+        <div class="step-badge">Free</div>
+        <h3>Customization Planning</h3>
+        <div class="step-meta">30 minutes, next day</div>
+        <p>We map out exactly how your AI agent will work. What it handles, what it connects to, how it talks to your customers. You walk away with a clear plan whether you hire us or not. This is your blueprint.</p>
+      </div>
+      <div class="journey-step reveal reveal-delay-3">
+        <div class="card-accent"></div>
+        <span class="step-number">3</span>
+        <div class="step-badge">Paid</div>
+        <h3>Launch (€590)</h3>
+        <div class="step-meta">4 hours in-person + 3 days follow-up</div>
+        <p>We build everything we planned, train you on it, and make sure it's running. This is where your AI goes live. This is where your business changes forever.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <span class="section-label">Your Path to the Future</span>
+    <h2 class="section-title reveal">How to Get Your Own AI Agent</h2>
+    <div class="services-intro reveal">
+      <p>Imagine replacing your entire tool stack with one intelligent AI that actually understands your business. It works 24/7, learns from every interaction, and gets smarter every single week.<br><br>
+      This isn't science fiction. This is what's possible right now. The businesses moving fastest are the ones investing in custom AI. Here's how you join them:</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal reveal-delay-1">
+        <div class="card-accent"></div>
+        <span class="price-tag">€590</span>
+        <span class="price-type">Launch</span>
+        <h3>Get Started</h3>
+        <ul>
+          <li>4 hours in-person setup and training</li>
+          <li>3 days follow-up</li>
+        </ul>
+        <p style="font-size: 0.9rem; color: #666; margin-top: 10px; line-height: 1.6;">This is the entry point. Getting the AI agent configured, connected to their tools, and trained on their business.</p>
+        <button class="btn btn-primary" onclick="buyNow('price_PLACEHOLDER_launch')">Get Started</button>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="card-accent"></div>
+        <span class="price-tag">€590</span>
+        <span class="price-type">Growth</span>
+        <h3>Ongoing Support</h3>
+        <ul>
+          <li>2 months remote optimization and customization</li>
+        </ul>
+        <p style="font-size: 0.8rem; color: #FF6B6B; font-weight: 700; margin-top: 8px;">One-time payment for 2 full months. Not a subscription.</p>
+        <p style="font-size: 0.9rem; color: #666; margin-top: 10px; line-height: 1.6;">This is ongoing support. Fine-tuning the AI agent, adding new workflows, handling edge cases.</p>
+        <button class="btn btn-primary" onclick="buyNow('price_PLACEHOLDER_growth')">Start Growing</button>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <div class="card-accent"></div>
+        <span class="price-tag">€90/hour</span>
+        <span class="price-type">On-site</span>
+        <h3>Hands-On Sessions</h3>
+        <ul>
+          <li>Hands-on sessions, on demand</li>
+        </ul>
+        <p style="font-size: 0.9rem; color: #666; margin-top: 10px; line-height: 1.6;">For when they want in-person help, staff training, or deeper customization.</p>
+        <button class="btn btn-primary" onclick="buyNow('price_PLACEHOLDER_onsite')">Book Session</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HARDWARE AND INFRASTRUCTURE -->
+<section class="infrastructure">
+  <div class="container">
+    <span class="section-label">Hardware & Infrastructure</span>
+    <h2 class="section-title reveal">Where Does Your AI Live?</h2>
+    <p class="section-subtitle reveal">Three deployment options. We handle the technical setup for all of them.</p>
+    
+    <div class="infra-grid">
+      <div class="infra-card reveal reveal-delay-1">
+        <span class="icon">💻</span>
+        <h3>Your Work Computer</h3>
+        <p>We install everything on your existing machine. Zero extra hardware cost. Best if you want to try it out first.</p>
+      </div>
+      
+      <div class="infra-card reveal reveal-delay-2">
+        <span class="icon">🖥️</span>
+        <h3>Dedicated Mac Mini</h3>
+        <p>We set up a dedicated always-on device for your AI agent. Hardware cost extra. Best for businesses that want a reliable, dedicated system.</p>
+      </div>
+      
+      <div class="infra-card reveal reveal-delay-3">
+        <span class="recommended-badge">RECOMMENDED</span>
+        <span class="icon">☁️</span>
+        <h3>Remote Server</h3>
+        <p>We deploy your AI agent on a cloud server. Always on, accessible from anywhere. Best for most businesses starting out.</p>
+      </div>
+    </div>
+    
+    <div class="infra-included reveal">
+      <h4>Included in every setup</h4>
+      <ul>
+        <li>Free API integrations (WhatsApp, email, calendar, CRM)</li>
+        <li>Security hardening</li>
+        <li>Mobile proxy IP</li>
+        <li>Server hosting (for remote option)</li>
+      </ul>
+    </div>
+    
+    <div class="infra-callout reveal">
+      <p><strong>You will need an LLM subscription (Claude + Gemini):</strong> approximately €120/month. We help you set this up during your Launch session.</p>
+    </div>
+    
+    <div class="infra-management reveal">
+      <h4>Full Stack Management: €200/month</h4>
+      <p>We manage your entire AI infrastructure. Updates, monitoring, troubleshooting, API management. You never think about the tech side.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section class="capabilities" id="capabilities">
+  <div class="container">
+    <span class="section-label">Your AI Superpower</span>
+    <h2 class="section-title reveal" style="color:#fff">What Your AI Agent Can Actually Do</h2>
+    <p class="section-subtitle reveal">These aren't promises. These are technical capabilities your AI has from day one. No exaggeration, no marketing fluff.</p>
+    <div class="cap-grid">
+      <div class="cap-badge reveal">⚡ Responds to inquiries in under 2 minutes, any time of day</div>
+      <div class="cap-badge reveal reveal-delay-1">🌍 Speaks multiple languages natively</div>
+      <div class="cap-badge reveal reveal-delay-1">🎯 Learns your business voice and tone</div>
+      <div class="cap-badge reveal reveal-delay-2">🔗 Integrates with your existing tools (WhatsApp, email, calendar, CRM)</div>
+      <div class="cap-badge reveal reveal-delay-2">🤖 Handles repetitive tasks so you can focus on high-value work</div>
+      <div class="cap-badge reveal reveal-delay-3">📈 Gets smarter over time as it learns your business</div>
+      <div class="cap-badge reveal reveal-delay-3">💬 Answers guest & client inquiries 24/7 in your voice</div>
+      <div class="cap-badge reveal reveal-delay-4">📱 Automates guest communication & check-in instructions</div>
+      <div class="cap-badge reveal reveal-delay-4">🔧 Routes maintenance requests & handles vendor follow-ups</div>
+      <div class="cap-badge reveal reveal-delay-4">📧 Sends personalized check-ins & drafts review responses</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="container">
+    <span class="section-label">The Journey</span>
+    <h2 class="section-title reveal" style="text-align:center">Three Steps to Your AI-Powered Future</h2>
+    <div class="how-intro reveal">
+      In just two weeks, you go from overwhelmed to empowered. From chasing leads to having them chase you. From working in your business to watching it grow while you focus on what you love. Here's how:
+    </div>
+    <div class="steps-grid">
+      <div class="step-connector" aria-hidden="true"></div>
+      <div class="step-connector" aria-hidden="true"></div>
+      <div class="step reveal reveal-delay-1">
+        <div class="step-number">1</div>
+        <h3>We Show You What's Possible</h3>
+        <p>We map out exactly where AI will save you 10+ hours per week and unlock new revenue streams. You'll see the future of your business clearly for the first time.</p>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-number">2</div>
+        <h3>We Build Your AI Twin</h3>
+        <p>Your custom AI agent learns your voice, connects to your tools, and starts working. It's like hiring the perfect employee who never needs a day off.</p>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-number">3</div>
+        <h3>You Watch It Get Smarter</h3>
+        <p>Every week your AI learns more. Handles more. Grows with you. In a month, you'll wonder how you ever ran your business without it. In six months, you'll be managing twice as much with half the stress.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO THIS IS FOR -->
+<section style="background:#F0FDFA;border-top:var(--border);border-bottom:var(--border)">
+  <div class="container" style="text-align:center">
+    <span class="section-label">Your Industry, Transformed</span>
+    <h2 class="section-title reveal">Built for Businesses Ready to Lead</h2>
+    <div class="who-intro reveal">
+      The best gym owners, real estate pros, property managers, and agency owners are already using custom AI. They're growing faster, working smarter, and leaving their competition behind. This could be your year to join them.
+    </div>
+    <div class="audience-tags">
+      <span class="audience-tag reveal">🏡 Airbnb Hosts</span>
+      <span class="audience-tag reveal">🏖️ Vacation Rental Operators</span>
+      <span class="audience-tag reveal">🏢 Property Managers</span>
+      <span class="audience-tag reveal">🏗️ Building Management</span>
+      <span class="audience-tag reveal">🏋️ CrossFit Boxes</span>
+      <span class="audience-tag reveal">🧘 Yoga Studios</span>
+      <span class="audience-tag reveal">💪 Boutique Gyms</span>
+      <span class="audience-tag reveal">🏠 Real Estate Agents</span>
+      <span class="audience-tag reveal">💼 Real Estate Teams</span>
+      <span class="audience-tag reveal">💰 Mortgage Brokers</span>
+      <span class="audience-tag reveal">🛡️ Insurance Brokers</span>
+      <span class="audience-tag reveal">📈 Financial Advisors</span>
+      <span class="audience-tag reveal">🏦 Loan Officers</span>
+      <span class="audience-tag reveal">📊 Marketing Agencies</span>
+      <span class="audience-tag reveal">🎨 Creative Agencies</span>
+      <span class="audience-tag reveal">💻 Digital Agencies</span>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <span class="section-label">Let's Talk Details</span>
+    <h2 class="section-title reveal" style="text-align:center">Everything You Want to Know</h2>
+    <p class="section-subtitle reveal" style="text-align:center;margin-left:auto;margin-right:auto">Smart questions deserve clear answers. Here's how your AI agent actually works.</p>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-question">Wait, what exactly IS an AI agent?<span class="faq-icon">+</span></button>
+        <div class="faq-answer"><p>Think of it as your most reliable team member. It connects to your CRM, email, calendar, Airbnb, and 70+ other tools. It answers inquiries at 2am. It handles guest check-ins automatically. It chases missing documents. It sends follow-ups you would forget about. It never sleeps, never complains, and gets smarter every week. This is not a chatbot. This is a full digital team member integrated into your business.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-question">How is this different from tools like Hospitable or Guesty?<span class="faq-icon">+</span></button>
+        <div class="faq-answer"><p>Hospitable and Guesty are automation templates. Our agents are personalized AI with persistent memory and context understanding. They don't just send canned responses based on triggers. They actually converse with guests, answer complex questions, provide local recommendations, and handle check-in issues in real-time. Plus, it integrates with your whole business, not just your listing. It sounds like you, not a robot.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-question">I am a property manager. How does it handle maintenance?<span class="faq-icon">+</span></button>
+        <div class="faq-answer"><p>When a tenant messages about an issue, the AI asks for photos and specific details (is the leak under the sink or in the wall?). It then routes the request to your pre-approved vendors based on issue type, CCs you, and follows up with the tenant until the work order is confirmed complete. The entire coordination burden lifts off your desk.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-question">How fast can I be up and running?<span class="faq-icon">+</span></button>
+        <div class="faq-answer"><p>Most agents are live within 2 to 3 weeks. The audit takes a few days. Setup is 1 to 2 weeks depending on how many tools we connect. Then we run alongside you for the first month to fine-tune everything. After that, you'll see why this is the advantage you needed.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-question">I am not very technical. Will this work for me?<span class="faq-icon">+</span></button>
+        <div class="faq-answer"><p>You don't need to be technical. At all. We handle the setup, the integrations, the maintenance, the updates, everything. You just use it. If you can send a text message, you can use your AI agent. We also do a 2-hour hands-on training to make sure you feel completely confident before we step back.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta" id="contact">
+  <div class="container">
+    <h2 class="reveal">Imagine Where You'll Be<br>Six Months From Now</h2>
+    <p class="subtitle reveal">You wake up to qualified leads. Your calendar is full. Your customers are happy. Your team is focused on growth, not busywork. Your business runs while you sleep. This is what having a custom AI agent feels like.</p>
+    <p class="sub2 reveal">The smartest business owners are already there. This is your invitation to join them.</p>
+    <form class="cta-form reveal" onsubmit="handleSubmit(event)">
+      <input type="email" placeholder="your@email.com" required aria-label="Email address">
+      <button type="submit" class="btn btn-primary">Yes, I Want This Future</button>
+    </form>
+    <div class="limited-badge">🔥 Only 4 spots remaining for Q1 2026</div>
+    <p class="trust-note reveal">Free AI audit. We'll show you exactly what's possible for your business.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">AI<span>box</span></a>
+        <p>Custom AI agents for gym owners, realtors, hosts, property managers, brokers, and agencies. Based in Lisbon, Portugal. Working with clients worldwide. Built with AI, obviously.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#services">What We Do</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#faq">FAQ</a>
+        <a href="mailto:eric@aibox.io">eric@aibox.io</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Eric Su. Lisbon, Portugal. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// STRIPE INTEGRATION
+const stripe = Stripe('pk_test_PLACEHOLDER');
+
+function buyNow(priceId) {
+  stripe.redirectToCheckout({
+    lineItems: [{
+      price: priceId,
+      quantity: 1
+    }],
+    mode: priceId.includes('growth') ? 'subscription' : 'payment',
+    successUrl: window.location.protocol + '//' + window.location.host + '/success.html',
+    cancelUrl: window.location.protocol + '//' + window.location.host + '/index.html',
+  })
+  .then(function (result) {
+    if (result.error) {
+      alert(result.error.message);
+    }
+  });
+}
+
+// Rotating hero text with ALL verticals
+const words = [
+  'Your gym runs itself.',
+  'Your listings book themselves.',
+  'Your properties manage themselves.',
+  'Your pipeline fills itself.',
+  'Your clients onboard themselves.',
+  'Your agency scales effortlessly.'
+];
+const container = document.getElementById('rotatingText');
+let currentIndex = 0;
+
+words.forEach((word, i) => {
+  const span = document.createElement('span');
+  span.className = 'word' + (i === 0 ? ' active' : '');
+  span.textContent = word;
+  container.appendChild(span);
+});
+
+setInterval(() => {
+  const spans = container.querySelectorAll('.word');
+  spans[currentIndex].classList.remove('active');
+  currentIndex = (currentIndex + 1) % spans.length;
+  spans[currentIndex].classList.add('active');
+}, 2200);
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// FAQ accordion
+document.querySelectorAll('.faq-question').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+
+// Mobile nav
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+document.querySelectorAll('#navLinks a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('navLinks').classList.remove('open');
+  });
+});
+
+// Form submit
+function handleSubmit(e) {
+  e.preventDefault();
+  const input = e.target.querySelector('input');
+  const btn = e.target.querySelector('button');
+  btn.textContent = 'Welcome to the future. We will be in touch soon.';
+  btn.style.background = 'var(--secondary)';
+  input.value = '';
+  setTimeout(() => {
+    btn.textContent = 'Yes, I Want This Future';
+    btn.style.background = 'var(--primary)';
+  }, 4000);
+}
+</script>
+</body>
+</html>
